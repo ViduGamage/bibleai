@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BibleAI — Wisdom for Every Season</title>
+  <meta name="description" content="Bring your questions, struggles, and doubts. Get honest, grounded answers straight from Scripture." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1a1612;
+      --ink-soft: #4a4540;
+      --ink-muted: #8a8480;
+      --parchment: #faf7f2;
+      --parchment-dark: #f0ebe0;
+      --gold: #b8860b;
+      --gold-light: #d4a843;
+      --white: #ffffff;
+      --border: rgba(26,22,18,0.12);
+      --radius: 12px;
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--parchment);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2rem;
+      background: rgba(250,247,242,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem; font-weight: 600;
+      color: var(--ink); text-decoration: none;
+      letter-spacing: 0.01em;
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-cta {
+      font-family: var(--font-body);
+      font-size: 0.85rem; font-weight: 500;
+      color: var(--ink);
+      background: none;
+      border: 1px solid var(--border);
+      padding: 0.5rem 1.25rem;
+      border-radius: 100px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .nav-cta:hover { background: var(--ink); color: var(--parchment); border-color: var(--ink); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(184,134,11,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-body);
+      font-size: 0.75rem; font-weight: 500;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .hero-eyebrow::before, .hero-eyebrow::after {
+      content: ''; display: block;
+      width: 32px; height: 1px;
+      background: var(--gold-light);
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 600; line-height: 1.05;
+      color: var(--ink);
+      margin-bottom: 1.5rem;
+      max-width: 14ch;
+    }
+    .hero-title em {
+      font-style: italic; color: var(--gold);
+    }
+    .hero-subtitle {
+      font-size: 1.1rem; color: var(--ink-soft);
+      max-width: 480px; line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+    .hero-btn {
+      font-family: var(--font-body);
+      font-size: 1rem; font-weight: 500;
+      color: var(--parchment);
+      background: var(--ink);
+      border: none; padding: 0.9rem 2.25rem;
+      border-radius: 100px; cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: inline-block;
+    }
+    .hero-btn:hover { background: var(--gold); transform: translateY(-1px); }
+    .hero-verse {
+      margin-top: 3.5rem;
+      font-family: var(--font-display);
+      font-style: italic; font-size: 1rem;
+      color: var(--ink-muted);
+      max-width: 400px;
+    }
+
+    /* SECTION SHARED */
+    section { padding: 5rem 2rem; }
+    .section-inner { max-width: 860px; margin: 0 auto; }
+    .section-label {
+      font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 600; line-height: 1.15;
+      color: var(--ink); margin-bottom: 1rem;
+    }
+    .section-body {
+      font-size: 1rem; color: var(--ink-soft);
+      line-height: 1.75; max-width: 560px;
+    }
+
+    /* HOW IT WORKS */
+    .how { background: var(--white); }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2rem; margin-top: 3rem;
+    }
+    .step {
+      padding: 1.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--parchment);
+    }
+    .step-num {
+      font-family: var(--font-display);
+      font-size: 2.5rem; font-weight: 600;
+      color: var(--gold-light); line-height: 1;
+      margin-bottom: 0.75rem;
+    }
+    .step-title {
+      font-size: 0.95rem; font-weight: 500;
+      color: var(--ink); margin-bottom: 0.5rem;
+    }
+    .step-desc { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.6; }
+
+    /* CHAT SECTION */
+    .chat-section { background: var(--parchment); }
+    .chat-wrap {
+      margin-top: 3rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 40px rgba(26,22,18,0.06);
+    }
+    .chat-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 0.75rem;
+      background: var(--parchment);
+    }
+    .chat-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+    .chat-header-title {
+      font-family: var(--font-display);
+      font-size: 1rem; font-weight: 600; color: var(--ink);
+    }
+    .chat-header-sub { font-size: 0.78rem; color: var(--ink-muted); margin-left: auto; }
+    #chat-messages {
+      padding: 1.5rem;
+      min-height: 320px; max-height: 440px;
+      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+    .msg { display: flex; flex-direction: column; gap: 4px; max-width: 85%; }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.ai { align-self: flex-start; align-items: flex-start; }
+    .msg-name { font-size: 0.72rem; color: var(--ink-muted); padding: 0 4px; }
+    .bubble {
+      padding: 0.75rem 1rem;
+      border-radius: 16px;
+      font-size: 0.92rem; line-height: 1.65;
+    }
+    .msg.user .bubble {
+      background: var(--ink); color: var(--parchment);
+      border-bottom-right-radius: 4px;
+    }
+    .msg.ai .bubble {
+      background: var(--parchment);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-bottom-left-radius: 4px;
+    }
+    .verse-pill {
+      display: inline-block; font-size: 0.72rem; font-weight: 500;
+      background: rgba(184,134,11,0.1); color: var(--gold);
+      padding: 2px 10px; border-radius: 100px;
+      margin-top: 6px; margin-right: 4px;
+      border: 1px solid rgba(184,134,11,0.2);
+    }
+    .typing-bubble {
+      background: var(--parchment);
+      border: 1px solid var(--border);
+      border-radius: 16px; border-bottom-left-radius: 4px;
+      padding: 0.75rem 1rem;
+      display: flex; gap: 5px; align-items: center;
+    }
+    .typing-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--ink-muted);
+      animation: tdot 1.2s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes tdot { 0%,80%,100%{transform:translateY(0);opacity:0.4} 40%{transform:translateY(-5px);opacity:1} }
+
+    .chat-suggestions {
+      padding: 0.75rem 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 6px;
+      border-top: 1px solid var(--border);
+      background: var(--parchment);
+    }
+    .sugg-btn {
+      font-size: 0.78rem; font-family: var(--font-body);
+      padding: 5px 12px; border-radius: 100px;
+      border: 1px solid var(--border);
+      background: var(--white); color: var(--ink-soft);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .sugg-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(184,134,11,0.04); }
+
+    .chat-input-row {
+      display: flex; gap: 8px; align-items: flex-end;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--white);
+    }
+    #chat-input {
+      flex: 1; resize: none; min-height: 44px; max-height: 120px;
+      padding: 0.65rem 1rem; font-size: 0.92rem;
+      font-family: var(--font-body);
+      border: 1px solid var(--border); border-radius: 100px;
+      background: var(--parchment); color: var(--ink);
+      outline: none; line-height: 1.5;
+      transition: border-color 0.15s;
+    }
+    #chat-input:focus { border-color: var(--gold); }
+    #send-btn {
+      width: 44px; height: 44px; flex-shrink: 0;
+      border-radius: 50%; border: none;
+      background: var(--ink); color: var(--parchment);
+      cursor: pointer; font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    #send-btn:hover { background: var(--gold); }
+    #send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* KEY INPUT */
+    .key-section {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(184,134,11,0.04);
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    }
+    .key-label { font-size: 0.78rem; color: var(--ink-soft); white-space: nowrap; }
+    #api-key-input {
+      flex: 1; min-width: 180px;
+      padding: 0.45rem 0.85rem; font-size: 0.82rem;
+      font-family: var(--font-body);
+      border: 1px solid var(--border); border-radius: 100px;
+      background: var(--white); color: var(--ink); outline: none;
+    }
+    #api-key-input:focus { border-color: var(--gold); }
+    #connect-btn {
+      font-size: 0.78rem; font-weight: 500; font-family: var(--font-body);
+      padding: 0.45rem 1rem; border-radius: 100px;
+      border: 1px solid var(--ink); background: var(--ink);
+      color: var(--parchment); cursor: pointer; white-space: nowrap;
+      transition: all 0.15s;
+    }
+    #connect-btn:hover { background: var(--gold); border-color: var(--gold); }
+    #key-status { font-size: 0.75rem; color: var(--gold); font-weight: 500; }
+
+    /* ABOUT */
+    .about { background: var(--white); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+      margin-top: 3rem;
+    }
+    @media (max-width: 640px) { .about-grid { grid-template-columns: 1fr; gap: 2rem; } }
+    .about-verse-card {
+      background: var(--parchment);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      position: relative;
+    }
+    .about-verse-card::before {
+      content: '\201C';
+      font-family: var(--font-display);
+      font-size: 6rem; line-height: 1;
+      color: var(--gold-light); opacity: 0.3;
+      position: absolute; top: 0.5rem; left: 1.25rem;
+    }
+    .about-verse {
+      font-family: var(--font-display);
+      font-style: italic; font-size: 1.3rem;
+      line-height: 1.6; color: var(--ink);
+      margin-bottom: 1rem; position: relative; z-index: 1;
+    }
+    .about-ref { font-size: 0.82rem; color: var(--gold); font-weight: 500; }
+
+    /* FOOTER */
+    footer {
+      background: var(--ink); color: var(--parchment);
+      padding: 3rem 2rem; text-align: center;
+    }
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.75rem; font-weight: 600;
+      color: var(--parchment); margin-bottom: 0.75rem;
+    }
+    .footer-logo span { color: var(--gold-light); }
+    .footer-sub { font-size: 0.85rem; color: rgba(250,247,242,0.5); }
+
+    /* SCROLLBAR */
+    #chat-messages::-webkit-scrollbar { width: 4px; }
+    #chat-messages::-webkit-scrollbar-track { background: transparent; }
+    #chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    @media (max-width: 600px) {
+      nav { padding: 1rem; }
+      .hero-title { font-size: 2.8rem; }
+      section { padding: 3.5rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">Bible<span>AI</span></a>
+    <a href="#chat" class="nav-cta">Ask a question</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">Wisdom for every season</div>
+    <h1 class="hero-title">Your life.<br><em>Scripture's</em> answer.</h1>
+    <p class="hero-subtitle">Bring your questions, struggles, and doubts. Get honest, grounded answers straight from the Bible — like talking to a wise friend who knows the Word.</p>
+    <a href="#chat" class="hero-btn">Start a conversation</a>
+    <p class="hero-verse">"Your word is a lamp to my feet and a light to my path." — Psalm 119:105</p>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how">
+    <div class="section-inner">
+      <p class="section-label">How it works</p>
+      <h2 class="section-title">Simple. Honest. Biblical.</h2>
+      <p class="section-body">BibleAI doesn't give you generic spiritual advice. It listens to your actual situation and points you to what Scripture really says about it.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-title">Share what's on your heart</div>
+          <div class="step-desc">A struggle, a question, a doubt, a moral dilemma — anything. Be as honest as you want.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-title">Scripture speaks to it</div>
+          <div class="step-desc">BibleAI finds the verses that genuinely address your situation — not surface-level, but deep and specific.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-title">Walk forward with clarity</div>
+          <div class="step-desc">Get practical, grounded wisdom you can actually use — rooted in the Word, not human opinion.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section class="chat-section" id="chat">
+    <div class="section-inner">
+      <p class="section-label">Talk to BibleAI</p>
+      <h2 class="section-title">What's on your mind?</h2>
+      <p class="section-body">Ask about anything — relationships, fear, purpose, theology, forgiveness, doubt. The Bible has something real to say about all of it.</p>
+
+      <div class="chat-wrap">
+        <div class="chat-header">
+          <div class="chat-dot"></div>
+          <div class="chat-header-title">BibleAI</div>
+          <div class="chat-header-sub">Powered by Scripture</div>
+        </div>
+
+        <div class="key-section">
+          <span class="key-label">🔑 Anthropic API key:</span>
+          <input type="password" id="api-key-input" placeholder="sk-ant-..." />
+          <button id="connect-btn" onclick="connectKey()">Connect</button>
+          <span id="key-status"></span>
+        </div>
+
+        <div id="chat-messages">
+          <div class="msg ai" id="welcome-msg">
+            <div class="msg-name">BibleAI</div>
+            <div class="bubble">Peace to you. Whatever you're carrying today — bring it here. Ask me anything about life, faith, relationships, or theology. I'll point you to what Scripture actually says. 🙏</div>
+          </div>
+        </div>
+
+        <div class="chat-suggestions">
+          <button class="sugg-btn" onclick="fillQ(this)">I feel like God has forgotten me</button>
+          <button class="sugg-btn" onclick="fillQ(this)">How do I forgive someone who hurt me?</button>
+          <button class="sugg-btn" onclick="fillQ(this)">Is it okay to be angry at God?</button>
+          <button class="sugg-btn" onclick="fillQ(this)">I'm scared about my future</button>
+          <button class="sugg-btn" onclick="fillQ(this)">What does the Bible say about depression?</button>
+        </div>
+
+        <div class="chat-input-row">
+          <textarea id="chat-input" placeholder="Share what's on your heart..." rows="1"></textarea>
+          <button id="send-btn" onclick="sendMsg()" aria-label="Send">&#10148;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about">
+    <div class="section-inner">
+      <p class="section-label">Our purpose</p>
+      <div class="about-grid">
+        <div>
+          <h2 class="section-title">The Bible has always had answers. Now it's easier to find them.</h2>
+          <p class="section-body" style="margin-bottom:1rem;">BibleAI exists for one reason: to help people connect with what God has already said — in their darkest moments, their hardest questions, and their everyday life.</p>
+          <p class="section-body">No denomination. No agenda. Just Scripture, honestly applied to real human situations.</p>
+        </div>
+        <div class="about-verse-card">
+          <div class="about-verse">For the word of God is alive and active. Sharper than any double-edged sword, it penetrates even to dividing soul and spirit.</div>
+          <div class="about-ref">Hebrews 4:12 (NIV)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Bible<span>AI</span></div>
+    <p class="footer-sub">Wisdom for every season &nbsp;·&nbsp; Grounded in Scripture</p>
+  </footer>
+
+  <script>
+    let apiKey = '';
+    let history = [];
+
+    function connectKey() {
+      const val = document.getElementById('api-key-input').value.trim();
+      if (!val.startsWith('sk-ant-')) {
+        document.getElementById('key-status').style.color = '#c0392b';
+        document.getElementById('key-status').textContent = 'Invalid key';
+        return;
+      }
+      apiKey = val;
+      document.getElementById('api-key-input').value = '●●●●●●●●●●●●●●●●';
+      document.getElementById('key-status').style.color = '#b8860b';
+      document.getElementById('key-status').textContent = '✓ Connected';
+    }
+
+    function fillQ(btn) {
+      document.getElementById('chat-input').value = btn.textContent;
+      document.getElementById('chat-input').focus();
+    }
+
+    document.getElementById('chat-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+    });
+
+    function addMsg(role, html, verses) {
+      const wrap = document.createElement('div');
+      wrap.className = `msg ${role}`;
+      const name = document.createElement('div');
+      name.className = 'msg-name';
+      name.textContent = role === 'user' ? 'You' : 'BibleAI';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = html;
+      if (verses && verses.length) {
+        const row = document.createElement('div');
+        row.style.marginTop = '8px';
+        verses.forEach(v => {
+          const pill = document.createElement('span');
+          pill.className = 'verse-pill';
+          pill.textContent = v;
+          row.appendChild(pill);
+        });
+        bubble.appendChild(row);
+      }
+      wrap.appendChild(name);
+      wrap.appendChild(bubble);
+      document.getElementById('chat-messages').appendChild(wrap);
+      scrollChat();
+      return bubble;
+    }
+
+    function showTyping() {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg ai'; wrap.id = 'typing';
+      const name = document.createElement('div');
+      name.className = 'msg-name'; name.textContent = 'BibleAI';
+      const b = document.createElement('div');
+      b.className = 'typing-bubble';
+      b.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+      wrap.appendChild(name); wrap.appendChild(b);
+      document.getElementById('chat-messages').appendChild(wrap);
+      scrollChat();
+    }
+
+    function scrollChat() {
+      const c = document.getElementById('chat-messages');
+      c.scrollTop = c.scrollHeight;
+    }
+
+    async function sendMsg() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      if (!apiKey) { alert('Please enter your Anthropic API key first to power BibleAI.'); return; }
+
+      input.value = '';
+      document.getElementById('send-btn').disabled = true;
+      addMsg('user', text.replace(/</g,'&lt;').replace(/>/g,'&gt;'));
+      history.push({ role: 'user', content: text });
+      showTyping();
+
+      const system = `You are BibleAI — a warm, wise spiritual friend who knows the Bible deeply. You speak conversationally, honestly, and with genuine care — never preachy or robotic.
+
+When someone shares a problem, question, or struggle:
+1. Acknowledge their feelings with real empathy (1-2 sentences).
+2. Give honest, practical advice grounded directly in Scripture.
+3. Quote or reference 2-3 specific Bible passages using the translation (NIV, ESV, NLT, KJV) that is clearest for that verse.
+4. End with a short, genuine encouragement.
+
+Rules:
+- Speak like a wise friend, not a sermon.
+- Be specific — vague advice helps no one.
+- Don't avoid hard truths — speak them with love.
+- No denominational bias. Let Scripture speak for itself.
+- Keep responses under 280 words unless depth is truly needed.
+
+End every response with a new line: VERSES: followed by comma-separated references (e.g. VERSES: John 3:16, Psalm 23:4)`;
+
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system, messages: history })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        const full = data.content?.[0]?.text || 'Something went wrong. Please try again.';
+        let reply = full, verses = [];
+        const vm = full.match(/VERSES:\s*(.+)/i);
+        if (vm) { verses = vm[1].split(',').map(v => v.trim()).filter(Boolean); reply = full.replace(/VERSES:.*/i, '').trim(); }
+        history.push({ role: 'assistant', content: full });
+        document.getElementById('typing')?.remove();
+        const fmt = reply
+          .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+          .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+          .replace(/\n\n/g,'</p><p style="margin-top:8px">')
+          .replace(/\n/g,'<br>');
+        addMsg('ai', `<p>${fmt}</p>`, verses);
+      } catch (err) {
+        document.getElementById('typing')?.remove();
+        addMsg('ai', `Unable to respond: ${err.message}`, []);
+      }
+      document.getElementById('send-btn').disabled = false;
+      input.focus();
+    }
+  </script>
+</body>
+</html>
