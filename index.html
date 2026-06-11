@@ -287,31 +287,7 @@
     #send-btn:hover { background: var(--gold); }
     #send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-    /* KEY INPUT */
-    .key-section {
-      padding: 1rem 1.5rem;
-      border-bottom: 1px solid var(--border);
-      background: rgba(184,134,11,0.04);
-      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
-    }
-    .key-label { font-size: 0.78rem; color: var(--ink-soft); white-space: nowrap; }
-    #api-key-input {
-      flex: 1; min-width: 180px;
-      padding: 0.45rem 0.85rem; font-size: 0.82rem;
-      font-family: var(--font-body);
-      border: 1px solid var(--border); border-radius: 100px;
-      background: var(--white); color: var(--ink); outline: none;
-    }
-    #api-key-input:focus { border-color: var(--gold); }
-    #connect-btn {
-      font-size: 0.78rem; font-weight: 500; font-family: var(--font-body);
-      padding: 0.45rem 1rem; border-radius: 100px;
-      border: 1px solid var(--ink); background: var(--ink);
-      color: var(--parchment); cursor: pointer; white-space: nowrap;
-      transition: all 0.15s;
-    }
-    #connect-btn:hover { background: var(--gold); border-color: var(--gold); }
-    #key-status { font-size: 0.75rem; color: var(--gold); font-weight: 500; }
+
 
     /* ABOUT */
     .about { background: var(--white); }
@@ -426,18 +402,7 @@
           <div class="chat-header-sub">Powered by Scripture</div>
         </div>
 
-        <div class="key-section">
-          <span class="key-label">🔑 Anthropic API key:</span>
-          <input type="password" id="api-key-input" placeholder="sk-ant-..." />
-          <button id="connect-btn" onclick="connectKey()">Connect</button>
-          <span id="key-status"></span>
-        </div>
-
         <div id="chat-messages">
-          <div class="msg ai" id="welcome-msg">
-            <div class="msg-name">BibleAI</div>
-            <div class="bubble">Peace to you. Whatever you're carrying today — bring it here. Ask me anything about life, faith, relationships, or theology. I'll point you to what Scripture actually says. 🙏</div>
-          </div>
         </div>
 
         <div class="chat-suggestions">
@@ -481,21 +446,11 @@
   </footer>
 
   <script>
-    let apiKey = '';
+    const BACKEND_URL = 'https://bibleai-backend-production.up.railway.app';
     let history = [];
 
-    function connectKey() {
-      const val = document.getElementById('api-key-input').value.trim();
-      if (!val.startsWith('sk-ant-')) {
-        document.getElementById('key-status').style.color = '#c0392b';
-        document.getElementById('key-status').textContent = 'Invalid key';
-        return;
-      }
-      apiKey = val;
-      document.getElementById('api-key-input').value = '●●●●●●●●●●●●●●●●';
-      document.getElementById('key-status').style.color = '#b8860b';
-      document.getElementById('key-status').textContent = '✓ Connected';
-    }
+    // Add welcome message
+    addMsg('ai', 'Peace to you. Whatever you\'re carrying today — bring it here. Ask me anything about life, faith, relationships, or theology. I\'ll point you to what Scripture actually says. 🙏', []);
 
     function fillQ(btn) {
       document.getElementById('chat-input').value = btn.textContent;
@@ -530,7 +485,6 @@
       wrap.appendChild(bubble);
       document.getElementById('chat-messages').appendChild(wrap);
       scrollChat();
-      return bubble;
     }
 
     function showTyping() {
@@ -555,7 +509,6 @@
       const input = document.getElementById('chat-input');
       const text = input.value.trim();
       if (!text) return;
-      if (!apiKey) { alert('Please enter your Anthropic API key first to power BibleAI.'); return; }
 
       input.value = '';
       document.getElementById('send-btn').disabled = true;
@@ -563,36 +516,14 @@
       history.push({ role: 'user', content: text });
       showTyping();
 
-      const system = `You are BibleAI — a warm, wise spiritual friend who knows the Bible deeply. You speak conversationally, honestly, and with genuine care — never preachy or robotic.
-
-When someone shares a problem, question, or struggle:
-1. Acknowledge their feelings with real empathy (1-2 sentences).
-2. Give honest, practical advice grounded directly in Scripture.
-3. Quote or reference 2-3 specific Bible passages using the translation (NIV, ESV, NLT, KJV) that is clearest for that verse.
-4. End with a short, genuine encouragement.
-
-Rules:
-- Speak like a wise friend, not a sermon.
-- Be specific — vague advice helps no one.
-- Don't avoid hard truths — speak them with love.
-- No denominational bias. Let Scripture speak for itself.
-- Keep responses under 280 words unless depth is truly needed.
-
-End every response with a new line: VERSES: followed by comma-separated references (e.g. VERSES: John 3:16, Psalm 23:4)`;
-
       try {
-        const res = await fetch('https://api.anthropic.com/v1/messages', {
+        const res = await fetch(`${BACKEND_URL}/ask`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01',
-            'anthropic-dangerous-direct-browser-access': 'true'
-          },
-          body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system, messages: history })
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history })
         });
         const data = await res.json();
-        if (data.error) throw new Error(data.error.message);
+        if (data.error) throw new Error(data.error);
         const full = data.content?.[0]?.text || 'Something went wrong. Please try again.';
         let reply = full, verses = [];
         const vm = full.match(/VERSES:\s*(.+)/i);
@@ -607,7 +538,7 @@ End every response with a new line: VERSES: followed by comma-separated referenc
         addMsg('ai', `<p>${fmt}</p>`, verses);
       } catch (err) {
         document.getElementById('typing')?.remove();
-        addMsg('ai', `Unable to respond: ${err.message}`, []);
+        addMsg('ai', 'Unable to connect right now. Please try again in a moment.', []);
       }
       document.getElementById('send-btn').disabled = false;
       input.focus();
